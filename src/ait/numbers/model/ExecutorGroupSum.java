@@ -1,5 +1,12 @@
 package ait.numbers.model;
 
+import ait.numbers.task.OneGroupSum;
+
+import java.util.Arrays;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
 public class ExecutorGroupSum extends GroupSum {
 
     public ExecutorGroupSum(int[][] numberGroups) {
@@ -9,6 +16,25 @@ public class ExecutorGroupSum extends GroupSum {
     @Override
     public int computeSum() {
         // TODO Homework: compute sum of numbers in each group using thread pool (executor)
-        return 0;
+        int cpus = Runtime.getRuntime().availableProcessors();
+
+        ExecutorService executorService = Executors.newFixedThreadPool(cpus);
+
+        OneGroupSum[] tasks = new OneGroupSum[numberGroups.length];
+
+        for (int i = 0; i < numberGroups.length; i++) {
+            tasks[i] = new OneGroupSum(numberGroups[i]);
+            executorService.execute(tasks[i]);
+        }
+
+        executorService.shutdown();
+
+        try {
+            executorService.awaitTermination(1, TimeUnit.MINUTES);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        return Arrays.stream(tasks).mapToInt(OneGroupSum :: getSum).sum();
     }
 }

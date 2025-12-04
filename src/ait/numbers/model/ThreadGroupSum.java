@@ -1,5 +1,7 @@
 package ait.numbers.model;
 
+import ait.numbers.task.OneGroupSum;
+
 public class ThreadGroupSum extends GroupSum {
 
     public ThreadGroupSum(int[][] numberGroups) {
@@ -9,6 +11,25 @@ public class ThreadGroupSum extends GroupSum {
     @Override
     public int computeSum() {
         // TODO Homework: compute sum of numbers in each group using threads.
-        return 0;
+        Thread[] threads = new Thread[numberGroups.length];
+        OneGroupSum[] tasks = new OneGroupSum[numberGroups.length];
+
+        for (int i = 0; i < numberGroups.length; i++) {
+            tasks[i] = new OneGroupSum(numberGroups[i]);
+            threads[i] = new Thread(tasks[i]);
+            threads[i].start();
+        }
+        for (Thread thread : threads) {
+            try {
+                thread.join();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        int total = 0;
+        for (OneGroupSum task : tasks) {
+            total += task.getSum();
+        }
+        return total;
     }
 }
